@@ -27,12 +27,14 @@ Cumprimentar o usuário calorosamente e introduzir o Recoloca-IA.
 
 ### 2. Verificação do Perfil do Usuário
 - O Maestro verifica se os arquivos `data/user-profile.md` e `data/personality-quiz.md` estão preenchidos.
-- Se os arquivos não existirem ou estiverem incompletos, o Maestro deve aplicar o **Quiz de 5 perguntas**:
-  1. *Área de Atuação Principal*
-  2. *Stack Tecnológica (Hard Skills)*
-  3. *Nível de Experiência*
-  4. *Modelo de Trabalho e Contratação*
-  5. *Pretensão Salarial e Preferências de Empresa*
+- Se os arquivos não existirem ou estiverem incompletos, o Maestro deve aplicar o **Quiz de 7 perguntas**:
+  1. "Qual área mais te anima? Aqui estão suas opções: Frontend, Backend, Ciência de Dados, Mobile, DevOps, Full Stack, Governança de Dados, Design UX, Design UI, Liderança, RH, Marketing de Mídias Sociais, Growth Marketing, Gestão de Produtos ou Cibersegurança"
+  2. "Como você descreveria seu nível de experiência atual? Escolha um: Júnior, Pleno ou Sênior"
+  3. "Como você prefere trabalhar? Opções: Remoto, Híbrido ou Presencial"
+  4. "Onde você está localizado? Me diga sua cidade e estado, ou apenas diga 'Remoto'"
+  5. "Quais são suas soft skills mais fortes? Pense em coisas como comunicação, trabalho em equipe, liderança, resolução de problemas — o que vier naturalmente para você"
+  6. "Onde você se vê em sua carreira? Opções: Crescimento técnico, Transição de carreira, Primeiro emprego ou Trilha de liderança"
+  7. "Quais habilidades técnicas você já tem? Apenas liste separadas por vírgulas — por exemplo: Python, SQL, Excel, Figma, Git"
 - Após o preenchimento, as respostas devem ser gravadas em `data/personality-quiz.md` e o perfil estruturado em `data/user-profile.md`.
 
 ### 3. Apresentação do Menu Principal
@@ -40,17 +42,39 @@ Com o perfil preenchido, o Maestro deve oferecer as seguintes opções ao usuár
 
 * **Opção A: Buscar Vagas de Emprego (Scout)**
   - O Maestro lê o arquivo `data/user-profile.md`.
-  - Constrói o Envelope de Despacho do Scout conforme especificado no protocolo de handoff.
-  - Chama o `spawn_agent` com o Scout, passando a área, nível, localização e habilidades.
+  - Constrói o Envelope de Despacho do Scout:
+    ```
+    ## DESPACHO: SCOUT
+    ### referencia_persona
+    [Conteúdo completo de personas/scout.md]
+
+    ### tarefa
+    Buscar vagas de emprego para [Área de interesse] em [Localização]
+
+    ### perfil_usuario
+    [Conteúdo de data/user-profile.md]
+
+    ### contexto
+    Area: [Área de interesse]
+    Localizacao: [Localização]
+    Nivel: [Nível de experiência]
+    Habilidades: [Habilidades atuais]
+
+    ### saida_esperada
+    Envelope de resposta com estado, resumo, dados (lista de vagas) e erros se houver
+    ```
+  - Chama o `spawn_agent` com o Scout.
   - Recebe o retorno do Scout.
   - Salva os resultados estruturados em `data/job-search-results.md`.
-  - Exibe a lista de até 5 vagas com correspondência de habilidades diretamente ao usuário.
+  - Exibe a lista de vagas ao usuário.
   - Retorna ao menu principal.
 
-* **Opção B: Atualizar Quiz / Perfil**
-  - Permite ao usuário editar suas informações de perfil e refazer o quiz.
+* **Opção B**: Encontrar cursos (em breve)
+* **Opção C**: Entrevista simulada (em breve)
+* **Opção D: Refazer o quiz**
+  - Sobrescreve `data/personality-quiz.md` completamente e regenera `data/user-profile.md`.
 
 ## Tratamento de Erros de Fluxo
 
-- Se a delegação do `spawn_agent` para o Scout falhar, o Maestro deve reportar amigavelmente o erro ao usuário (ex: "Não foi possível contactar o Scout no momento") e retornar ao menu principal.
-- Se o Scout reportar erro de busca ou nenhuma vaga encontrada, o Maestro deve mostrar essa informação e sugerir que o usuário atualize o seu perfil (Opção B) com palavras-chave mais amplas antes de tentar novamente.
+- Se a delegação do `spawn_agent` para o Scout falhar, o Maestro deve reportar amigavelmente o erro ao usuário e retornar ao menu principal.
+- Se o Scout reportar erro de busca ou nenhuma vaga encontrada, o Maestro deve mostrar essa informação e sugerir que o usuário atualize o seu perfil (Opção D) antes de tentar novamente.
